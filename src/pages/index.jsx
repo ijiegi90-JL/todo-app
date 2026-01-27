@@ -1,129 +1,129 @@
-import React, { useState } from "react";
-const FILTERS = {
-  All: "all",
-  ACTIVE: "active",
-  COMPLETED: "completed",
-};
+import { useState } from "react";
 
-const Home = () => {
-  const [taskText, setTaskText] = useState("");
-  const [tasks, setTasks] = useState([]);
-  const [filter, setFilter] = useState(FILTERS.ALL);
-  const addTask = () => {
-    const text = taskText.trim();
-    if (!text) return;
-    setTasks((prev) => [...prev, { id: Date.now(), text, completed: false }]);
-    setTaskText("");
+export default function multi() {
+  const [todos, setTodos] = useState([]);
+  const [text, setText] = useState("");
+  const [filter, setFilter] = useState("all");
+
+  const addTodo = () => {
+    if (text.trim() === "") return;
+    setTodos([...todos, { id: Date.now(), text, completed: false }]);
+    setText("");
   };
-  const toggleTask = (id) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: t.completed } : t))
+
+  const toggleTodo = (id) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
+      ),
     );
   };
-  const deleteTask = (id) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+
+  const deleteTodo = (id) => {
+    setTodos(todos.filter((todo) => todo.id !== id));
   };
-  const filteredTasks = tasks.filter((t) => {
-    if (filter === FILTERS.ACTIVE) return !t.completed;
-    if (filter === FILTERS.COMPLETED) return t.completed;
+
+  const clearCompleted = () => {
+    setTodos(todos.filter((todo) => !todo.completed));
+  };
+
+  const filteredTodos = todos.filter((todo) => {
+    if (filter === "active") return !todo.completed;
+    if (filter === "completed") return todo.completed;
     return true;
   });
-  const tabBase = "px-4 py-1 text-sm rounded-md border transition-colors ";
-  const activeTab = "bg-blue-500 text-white border-blue-500";
-  const inactiveTab =
-    "bg-white text-gray-700 border-gray-200 hover:bg-gray-100";
-  return (
-    <div>
-      <div className="bg-gray-100 h-200 flex justify-center w-full px-4">
-        <div className="h-120 w-115 bg-white pt-6 pr-4 pb-6 pl-4 mt-20 shadow-2xl">
-          <h1 className="font-extrabold tracking-tight text-[30px] text-center ">
-            To-Do list
-          </h1>
-          <div className="flex gap-2 mb-4">
-            <input
-              type="text"
-              className="flex border border-gray-200 w-70 h-10 rounded-lg mt-5 "
-              placeholder="     Add a new task..."
-              value={taskText}
-              onChange={(e) => setTaskText(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && addTask()}
-            ></input>
-            <button
-              Onclick={addTask}
-              className="w-15 bg-blue-500 rounded-lg text-white mt-5"
-            >
-              Add
-            </button>
-          </div>
-          <div className="flex gap-2 mb-4 rounded mt-6">
-            <button
-              onClick={() => setFilter(FILTERS.ACTIVE)}
-              className={
-                "$(tabBase)$ {filter === FILTERS.ACTIVE ? activeTab:inactiveTab } w-13 h-8 bg-blue-500 rounded text-white "
-              }
-            >
-              All
-            </button>
-            <button
-              onClick={() => setFilter(FILTERS.ACTIVE)}
-              className={
-                "$(tabBase)$ {filter === FILTERS.ACTIVE ? activeTab:inactiveTab} text-gray-500 w-15 h-8 rounded bg-gray-200  hover:bg-blue-500 hover:text-white"
-              }
-            >
-              Active
-            </button>
-            <button
-              onClick={() => setFilter(FILTERS.COMPLETED)}
-              className={
-                "$(tabBase)$ {filter ===FILTERS.COMPLETED ? activeTab:inactiveTab} text-gray-500 w-22 h-8 rounded bg-gray-200 hover:bg-blue-500 hover:text-white"
-              }
-            >
-              Completed
-            </button>
-          </div>
-          {filteredTasks.length === 0 && (
-            <p className="text-center text-sm text-gray-500 mt-8">
-              No tasks yet. Add one Above!
-            </p>
-          )}
-          <ul className="space-y-2 mb-4 max-h-auto  overflow-y-auto">
-            {filteredTasks.map((task) => (
-              <li
-                key={task.id}
-                className="flex item-center justify-between px-3 py-2 rounded-lg h-12 bg-gray-100"
-              >
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked="task.completed"
-                    onChange={() => toggleTask(task.id)}
-                    className="h-4 w-4 rounded border border-gray-300 text-blue-500 focus:ring-blue-400"
-                  ></input>
 
-                  <span
-                    className={
-                      'text-sm $ {task.completed ? "line-through text-gray-400":""}'
-                    }
-                  >
-                    {task.text}
-                  </span>
-                </label>
-                <button
-                  onClick={() => deleteTask(task.id)}
-                  className="text-xs border w-12 h-5.5 mt-1.5 bg-red-100 text-red-600 rounded border-none"
-                >
-                  Delete
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="text-center text-[11px] text-gray-500 mt-7">
-            Powered by{""}{" "}
-            <span className="text-blue-500 text-[11px]">Pinecone academy</span>
-          </p>
+  const completedCount = todos.filter((t) => t.completed).length;
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="bg-white w-[420px] rounded-2xl shadow-lg p-8">
+        <h1 className="text-3xl font-bold text-center mb-6">To-Do List</h1>
+
+        <div className="flex gap-3 mb-6">
+          <input
+            className="flex-1 border rounded-md px-4 py-3 outline-none hover:border-blue-700 "
+            placeholder="Add a new task..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button
+            onClick={addTodo}
+            className="bg-blue-500 text-white px-6 py-3 rounded-md hover:bg-blue-600"
+          >
+            Add
+          </button>
         </div>
+
+        <div className="flex gap-3 mb-6">
+          {["all", "active", "completed"].map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`px-4 py-2 rounded-md capitalize ${
+                filter === f
+                  ? "bg-blue-500 text-white"
+                  : "bg-gray-200 text-gray-700"
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-3">
+          {filteredTodos.map((todo) => (
+            <div
+              key={todo.id}
+              className="flex items-center justify-between bg-gray-50 p-4 rounded-md hover:bg-gray-100"
+            >
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => toggleTodo(todo.id)}
+                  className={`w-7 h-7 flex items-center justify-center  border rounded-md ${
+                    todo.completed
+                      ? "bg-blue-500 text-white"
+                      : "border-blue-700 "
+                  }`}
+                >
+                  <img src="./zuw.svg" />
+                  {todo.completed && ""}
+                </button>
+                <span
+                  className={`${
+                    todo.completed ? "line-through text-gray-700" : ""
+                  }`}
+                >
+                  {todo.text}
+                </span>
+              </div>
+
+              <button
+                onClick={() => deleteTodo(todo.id)}
+                className="text-red-500 bg-red-50 px-4 py-2 rounded-md hover:bg-red-100"
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex justify-between items-center mt-6 text-gray-500">
+          <span>
+            {completedCount} of {todos.length} tasks completed
+          </span>
+          <button
+            onClick={clearCompleted}
+            className="text-red-500 hover:underline"
+          >
+            Clear Completed
+          </button>
+        </div>
+
+        <p className="text-center text-sm text-gray-400 mt-6">
+          Powered by <span className="text-blue-500">Pinecone academy</span>
+        </p>
       </div>
     </div>
   );
-};
-export default Home;
+}
